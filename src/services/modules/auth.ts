@@ -1,16 +1,14 @@
-import axios from 'axios'
-import { appEnv } from '@/config/env'
+import { httpClient } from '@/services/http'
 import type { LoginPayload, LoginResponse, RefreshTokenPayload } from '@/types/auth'
 import { mockRefreshTokens, mockUsers } from './auth-mock'
 
-const shouldUseMockAuth = appEnv.enableMock || import.meta.env.MODE === 'test'
-const authApi = axios.create({
-  baseURL: appEnv.apiBaseUrl,
-  timeout: appEnv.requestTimeout,
-  headers: {
-    Accept: 'application/json',
-  },
-})
+interface ApiResponse<T> {
+  code: number
+  message: string
+  data: T
+}
+
+const shouldUseMockAuth = import.meta.env.MODE === 'test'
 
 export const login = async (payload: LoginPayload) => {
   if (shouldUseMockAuth) {
@@ -25,7 +23,7 @@ export const login = async (payload: LoginPayload) => {
     return user
   }
 
-  const response = await authApi.post<LoginResponse>('/auth/login', payload)
+  const response = await httpClient.post<ApiResponse<LoginResponse>>('/auth/login', payload)
 
   return response.data
 }
@@ -43,7 +41,7 @@ export const refreshAccessToken = async (payload: RefreshTokenPayload) => {
     return session
   }
 
-  const response = await authApi.post<LoginResponse>('/auth/refresh', payload, {
+  const response = await httpClient.post<ApiResponse<LoginResponse>>('/auth/refresh', payload, {
     headers: {
       Authorization: undefined,
     },
